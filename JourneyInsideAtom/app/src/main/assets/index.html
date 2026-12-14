@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#07152d"><title>Journey Inside the Atom</title>
+<style>
+:root{--bg:#07152d;--panel:#102544;--cyan:#62e6ff;--gold:#ffc857;--text:#f3f7ff;--muted:#a9bad4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1d4770,var(--bg) 55%);color:var(--text);font:16px system-ui,Arial,sans-serif}
+header{padding:22px 18px 12px;text-align:center}h1{font-size:25px;margin:4px 0}header p{color:var(--muted);margin:6px}
+main{max-width:760px;margin:auto;padding:12px 14px 40px}.panel{background:linear-gradient(145deg,#142e50,#0d1e39);border:1px solid #294b70;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 12px 28px #0004}
+.row{display:flex;gap:9px;flex-wrap:wrap}.btn{background:#176b91;color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:700;font-size:15px}.btn.alt{background:#263f60}.btn.gold{background:#a86c12}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap}.muted{color:var(--muted)}.lesson-title{font-size:20px;margin:0 0 8px}.bilingual{line-height:1.55}.bilingual .hi{color:#c5e9ff}.scene{height:245px;position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(circle,#173e65,#06142b 72%);display:grid;place-items:center;margin:12px 0}
+.atom{width:130px;height:130px;position:relative}.nucleus{position:absolute;left:43px;top:43px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff2a8,#ff8a32 45%,#b9382e);box-shadow:0 0 28px #ff9a43}
+.orbit{position:absolute;left:0;top:35px;width:130px;height:60px;border:2px solid #69dcff;border-radius:50%;transform:rotate(0deg);box-shadow:0 0 12px #42cfff66}.orbit.o2{transform:rotate(60deg)}.orbit.o3{transform:rotate(-60deg)}
+.electron{position:absolute;width:12px;height:12px;border-radius:50%;background:#6df3ff;box-shadow:0 0 14px #6df3ff;left:58px;top:-6px;animation:spin 3s linear infinite;transform-origin:7px 36px}
+.o2 .electron{animation-duration:4.2s}.o3 .electron{animation-duration:5.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ray{position:absolute;width:82%;height:2px;background:#ffdc70;left:9%;top:50%;box-shadow:0 0 12px #ffdc70;transform:rotate(-12deg)}
+.particle{position:absolute;border-radius:50%;width:10px;height:10px;background:#ffcf66;box-shadow:0 0 9px #ffcf66}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mini{padding:12px;background:#0b1b33;border:1px solid #284766;border-radius:13px}.mini b{display:block;margin-bottom:5px}
+ul{padding-left:21px;line-height:1.65}.formula{font-size:20px;color:#ffe08a;text-align:center;padding:10px}
+.option{display:block;width:100%;text-align:left;margin:7px 0;background:#142d4c;color:white;border:1px solid #365575;border-radius:11px;padding:12px}.option.selected{border-color:#65e5ff;background:#164666}
+.feedback{padding:10px;border-radius:10px;background:#0a1b32;margin-top:9px}.small{font-size:13px}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.scene{height:210px}}
+</style></head>
+<body>
+<header><div style="font-size:12px;letter-spacing:3px;color:#79dfff">STANDARD 9 • SCIENCE</div><h1>Journey Inside the Atom</h1><p>परमाणु के अंदर की रोमांचक यात्रा</p></header>
+<main>
+<div class="tabs"><button class="btn" onclick="show('learn')">▶ Lessons</button><button class="btn alt" onclick="show('notes')">📘 Notes</button><button class="btn alt" onclick="show('quiz')">✦ Quiz</button></div>
+<section id="learn" class="panel">
+<div class="row" style="justify-content:space-between;align-items:center"><span class="muted small" id="counter">LESSON 1 OF 9</span><span class="muted small">Hindi + English</span></div>
+<h2 class="lesson-title" id="title"></h2>
+<div class="scene" id="scene"><div class="atom"><div class="orbit"><i class="electron"></i></div><div class="orbit o2"><i class="electron"></i></div><div class="orbit o3"><i class="electron"></i></div><div class="nucleus"></div></div></div>
+<div class="bilingual" id="explain"></div>
+<div class="row" style="margin-top:14px"><button class="btn" onclick="speak()">🔊 सुनें / Listen</button><button class="btn alt" onclick="stopSpeech()">■ Stop</button></div>
+<div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn alt" onclick="move(-1)">← Previous</button><button class="btn gold" onclick="move(1)">Next lesson →</button></div>
+</section>
+<section id="notes" class="panel" hidden><h2>Quick revision notes</h2><div id="notesContent"></div></section>
+<section id="quiz" class="panel" hidden><h2>Practice quiz</h2><p class="muted">Choose the correct answer. सही उत्तर चुनें।</p><div id="quizContent"></div><button class="btn gold" onclick="restartQuiz()">Restart quiz</button></section>
+<div class="panel small muted">Voice: Indian male preference. The app requests Hindi (India) speech from the Android device. Available voice depends on installed device speech services. Animations and lessons work offline.</div>
+</main>
+<script>
+const lessons=[
+["1. What is an atom?","An atom is the smallest unit of an element that retains its chemical properties.","परमाणु किसी तत्व का सबसे छोटा कण है, जो उस तत्व के रासायनिक गुणों को बनाए रखता है। Matter यानी पदार्थ, atoms से मिलकर बना है।","Atom • परमाणु","Most things around us are made of atoms."],
+["2. The three subatomic particles","Protons are positive, neutrons have no charge, and electrons are negative.","प्रोटॉन पर धनात्मक (+), न्यूट्रॉन पर कोई आवेश नहीं (0), और इलेक्ट्रॉन पर ऋणात्मक (−) आवेश होता है। प्रोटॉन और न्यूट्रॉन nucleus में होते हैं।","Particles • कण","A neutral atom has equal numbers of protons and electrons."],
+["3. Thomson’s atomic model","J. J. Thomson proposed that electrons are embedded in a sphere of positive charge.","जे. जे. थॉमसन के मॉडल में परमाणु को धनात्मक आवेश का गोला माना गया, जिसमें इलेक्ट्रॉन जड़े हुए हैं। इसे plum pudding model भी कहते हैं।","Thomson model","It explained neutrality, but not the later scattering observations."],
+["4. Rutherford’s gold foil experiment","Most alpha particles passed through the foil. A few were deflected, and a very small number bounced back.","रदरफोर्ड ने सोने की पतली पन्नी पर alpha particles डाले। अधिकांश सीधे निकल गए, कुछ मुड़े और बहुत कम वापस लौटे। इससे nucleus की खोज का रास्ता खुला।","Rutherford experiment","Conclusion: most of the atom is empty space and its positive charge is concentrated in a tiny nucleus."],
+["5. Bohr’s atomic model","Bohr proposed that electrons occupy fixed energy levels or shells around the nucleus.","बोर के अनुसार इलेक्ट्रॉन nucleus के चारों ओर निश्चित energy levels या shells में रहते हैं। इन्हें K, L, M और N नाम दिया जाता है।","Bohr model","Electrons can move between energy levels by absorbing or releasing energy."],
+["6. Atomic number and mass number","Atomic number is the number of protons. Mass number is protons plus neutrons.","Atomic number यानी परमाणु क्रमांक = प्रोटॉन की संख्या। Mass number यानी द्रव्यमान संख्या = प्रोटॉन + न्यूट्रॉन। Neutral atom में electrons = protons.","Z = P • A = P + N","For sodium-23: Z = 11, so protons = 11, electrons = 11 and neutrons = 23 − 11 = 12."],
+["7. Electronic configuration","Electrons are arranged in shells. The maximum capacity of a shell is given by 2n².","इलेक्ट्रॉन shells में व्यवस्थित होते हैं। किसी shell की अधिकतम क्षमता का सूत्र 2n² है। उदाहरण: Sodium (11) = 2, 8, 1.","2n²","K shell holds 2, L holds 8, M holds up to 18 electrons."],
+["8. Valency","Valency is the combining capacity of an atom. It depends on the outermost-shell electrons.","Valency यानी संयोजकता, किसी परमाणु की जुड़ने की क्षमता है। यह outermost shell के electrons पर निर्भर करती है। जैसे sodium की valency 1 और oxygen की 2 है।","Valency • संयोजकता","A full outermost shell usually means valency zero."],
+["9. Isotopes and isobars","Isotopes have the same atomic number but different mass numbers. Isobars have the same mass number but different atomic numbers.","Isotopes में atomic number समान लेकिन mass number अलग होता है। उदाहरण: Hydrogen-1 और Hydrogen-2। Isobars में mass number समान, लेकिन atomic number अलग होता है। उदाहरण: Argon-40 और Calcium-40।","Isotopes vs Isobars","Remember: isotopes = same element; isobars = different elements."]
+];
+let current=0;
+function show(id){["learn","notes","quiz"].forEach(x=>document.getElementById(x).hidden=x!==id);document.querySelectorAll(".tabs button").forEach((b,i)=>b.className="btn "+(["learn","notes","quiz"][i]===id?"":"alt"));if(id==="notes")renderNotes();if(id==="quiz")renderQuiz();}
+function draw(){let l=lessons[current];document.getElementById("counter").textContent=`LESSON ${current+1} OF ${lessons.length}`;document.getElementById("title").textContent=l[0];document.getElementById("explain").innerHTML=`<p><b>English:</b> ${l[1]}</p><p class="hi"><b>हिंदी:</b> ${l[2]}</p><p class="muted small"><b>Remember:</b> ${l[4]}</p>`;document.getElementById("scene").innerHTML=current===3?'<div class="ray"></div><div style="position:absolute;left:49%;top:42%;width:18px;height:18px;border-radius:50%;background:#ff9948;box-shadow:0 0 20px #ffb45e"></div><div style="position:absolute;right:10%;top:30%;color:#ffe08a">α particles →</div><div style="position:absolute;left:8%;bottom:24%;color:#8deaff">Gold foil</div>':`<div class="atom"><div class="orbit"><i class="electron"></i></div><div class="orbit o2"><i class="electron"></i></div><div class="orbit o3"><i class="electron"></i></div><div class="nucleus"></div></div>`;}
+function move(n){current=(current+n+lessons.length)%lessons.length;draw();stopSpeech();}
+function speak(){let text=lessons[current][0]+". "+lessons[current][1]+". "+lessons[current][2]+" "+lessons[current][4];if(window.AndroidBridge){AndroidBridge.speak(text);return;}if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="hi-IN";u.rate=.88;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang==="hi-IN"&&/male/i.test(v.name))||vs.find(v=>v.lang==="hi-IN")||null;speechSynthesis.speak(u);}}
+function stopSpeech(){if(window.AndroidBridge)AndroidBridge.stop();if("speechSynthesis"in window)speechSynthesis.cancel();}
+function renderNotes(){document.getElementById("notesContent").innerHTML=`<div class="cards"><div class="mini"><b>Subatomic particles</b>Proton: +1, mass ≈ 1 u<br>Neutron: 0, mass ≈ 1 u<br>Electron: −1, mass ≈ 1/1836 u</div><div class="mini"><b>Atomic models</b>Thomson: positive sphere<br>Rutherford: tiny nucleus<br>Bohr: fixed energy shells</div><div class="mini"><b>Formulae</b><div class="formula">Z = P<br>A = P + N<br>N = A − Z</div></div><div class="mini"><b>Shell capacity</b><div class="formula">2n²</div>K = 2, L = 8, M = 18, N = 32</div></div><h3>Electronic configurations</h3><p>H: 1 • He: 2 • C: 2,4 • O: 2,6 • Ne: 2,8 • Na: 2,8,1 • Mg: 2,8,2 • Cl: 2,8,7 • Ca: 2,8,8,2</p><h3>Valency</h3><p>Outer electrons 1,2,3,4,5,6,7,8 → valency 1,2,3,4,3,2,1,0 (school-level rule).</p><h3>Key difference</h3><p><b>Isotopes:</b> same Z, different A. <b>Isobars:</b> same A, different Z.</p><h3>Scientists</h3><p>J. J. Thomson – electron; E. Goldstein – canal rays; Rutherford – nuclear model; James Chadwick – neutron; Niels Bohr – energy levels.</p>`;}
+const qs=[["Who discovered the electron?",["Rutherford","J. J. Thomson","Bohr"],1,"J. J. Thomson discovered the electron."],["Which particle has no charge?",["Proton","Electron","Neutron"],2,"Neutron has zero electrical charge."],["Atomic number equals the number of…",["Protons","Neutrons","Shells"],0,"Atomic number is the number of protons."],["How many electrons can the K shell hold?",["2","8","18"],0,"For K shell, n=1; 2n² = 2."],["Which pair are isotopes?",["Argon-40 & Calcium-40","Hydrogen-1 & Hydrogen-2","Carbon-12 & Oxygen-16"],1,"Hydrogen isotopes have the same atomic number and different mass numbers."],["Who discovered the neutron?",["Bohr","Goldstein","Chadwick"],2,"James Chadwick discovered the neutron."],["What is sodium’s electronic configuration?",["2,8,1","2,7,2","2,8,2"],0,"Sodium has 11 electrons: 2, 8, 1."],["Neutrons in sodium-23 (Z=11)?",["11","12","23"],1,"23 minus 11 equals 12 neutrons."]];
+let qi=0,score=0,chosen=-1,done=false;
+function renderQuiz(){let q=qs[qi];document.getElementById("quizContent").innerHTML=done?`<h3>आपका स्कोर / Your score: ${score} / ${qs.length}</h3><p>Well done! Revise the lessons and try again.</p>`:`<p class="muted">Question ${qi+1} of ${qs.length}</p><h3>${q[0]}</h3>${q[1].map((x,i)=>`<button class="option ${chosen===i?"selected":""}" onclick="choose(${i})">${String.fromCharCode(65+i)}. ${x}</button>`).join("")}<div class="feedback" id="feedback" style="display:${chosen<0?"none":"block"}">${chosen===q[2]?"✓ Correct!":"✗ Correct answer: "+q[1][q[2]]}<br><span class="muted small">${q[3]}</span></div><button class="btn gold" style="margin-top:12px" onclick="nextQ()" ${chosen<0?"disabled":""}>${qi===qs.length-1?"Finish":"Next question"}</button>`;}
+function choose(i){if(chosen>=0||done)return;chosen=i;if(i===qs[qi][2])score++;renderQuiz();}
+function nextQ(){if(chosen<0)return;if(qi===qs.length-1){done=true;}else{qi++;chosen=-1;}renderQuiz();}
+function restartQuiz(){qi=0;score=0;chosen=-1;done=false;renderQuiz();}
+draw();renderNotes();renderQuiz();
+</script></body></html>
